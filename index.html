@@ -69,23 +69,38 @@ async function changePassword(){const err=document.querySelector('#passErr');con
 function playerForm(){modal('Add Player',`<form class="form" onsubmit="event.preventDefault();addP()"><div class="field"><label>NAME</label><input id="pn" required></div><div class="grid form2"><div class="field"><label>IGN</label><input id="pi"></div><div class="field"><label>ROLE</label><select id="pr"><option>Rusher</option><option>Sniper</option><option>Support</option><option>IGL</option><option>Flex</option></select></div></div><div class="grid form2"><div class="field"><label>K/D</label><input id="pkd" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>PLAYER PHOTO</label><input id="pphoto" type="file" accept="image/*"></div></div><div class="field"><label>FIREBASE USER UID (optional)</label><input id="pu" placeholder="Link this profile to the player's login"></div><button class="btn primary">Save Player</button></form>`)}
 
 function addP(){
-  let name=document.querySelector('#pn').value;
-  let ign=document.querySelector('#pi').value;
-  let role=document.querySelector('#pr').value;
-  let uid=document.querySelector('#pu').value.trim();
-  let kd=Number(document.querySelector('#pkd').value||0);
-  let file=document.querySelector('#pphoto')?.files?.[0];
+  const get = id => document.getElementById(id);
 
-  let finish=photo=>{
+  const nameEl = get('pn');
+  const ignEl = get('pi');
+  const roleEl = get('pr');
+  const uidEl = get('pu');
+  const kdEl = get('pkd');
+  const photoEl = get('pphoto');
+
+  if(!nameEl){
+    toast('Add Player form open nahi hai');
+    return;
+  }
+
+  const name = nameEl.value.trim();
+  const ign = ignEl ? ignEl.value.trim() : '';
+  const role = roleEl ? roleEl.value : 'Rusher';
+  const uid = uidEl ? uidEl.value.trim() : '';
+  const kd = kdEl ? Number(kdEl.value || 0) : 0;
+  const file = photoEl?.files?.[0];
+
+  const finish = photo => {
     d.players.push({
-      id:crypto.randomUUID(),
-      name:name,
-      ign:ign,
-      role:role,
-      userUid:uid,
-      photo:photo||'',
-      kd:kd
+      id: crypto.randomUUID(),
+      name,
+      ign,
+      role,
+      userUid: uid,
+      photo: photo || '',
+      kd
     });
+
     save();
     closeM();
     toast('Player added');
@@ -96,6 +111,33 @@ function addP(){
     return;
   }
 
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const img = new Image();
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const size = 256;
+
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(size / img.width, size / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+
+      ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
+
+      finish(canvas.toDataURL('image/jpeg', 0.78));
+    };
+
+    img.src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+}
   let r=new FileReader();
   r.onload=()=>{
     let img=new Image();
