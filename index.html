@@ -6,7 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {AIzaSyC7V2hYZy5sDe4d9CPUdjeqByN1-Ftt_x8:"AIzaSyC-EB_RywG-il0ZVPv8zEWKrmU0tX8q5bI",authDomain:"tm-management-7ddb9.firebaseapp.com",projectId:"tm-management-7ddb9",storageBucket:"tm-management-7ddb9.firebasestorage.app",messagingSenderId:"649073382120",appId:"1:649073382120:web:85f0a44b13f4858061ef5d",measurementId:"G-M06MZ1DM1P"};
+const firebaseConfig = {apiKey:"AIzaSyC7V2hYZy5sDe4d9CPUdjeqByN1-Ftt_x8",authDomain:"tm-management-7ddb9.firebaseapp.com",projectId:"tm-management-7ddb9",storageBucket:"tm-management-7ddb9.firebasestorage.app",messagingSenderId:"649073382120",appId:"1:649073382120:web:85f0a44b13f4858061ef5d",measurementId:"G-M06MZ1DM1P"};
 firebase.initializeApp(firebaseConfig);
 window.tmFirebase={auth:firebase.auth(),db:firebase.firestore()};
 </script>
@@ -20,7 +20,6 @@ window.tmFirebase={auth:firebase.auth(),db:firebase.firestore()};
 <section id="announcements" class="page"><div class="section"><div><h2>Announcements</h2><p class="muted">Team ke important updates yahan post karo.</p></div><button class="btn primary" onclick="announcementForm()">+ Announcement</button></div><div id="announcementList" class="grid"></div></section>
 <section id="strategy" class="page"><div class="section"><div><h2>Strategy Room</h2><p class="muted">Har map ki alag strategy — Drop, Loot, Rotation, Rush, Sniper, Zone aur Final Zone.</p></div><button class="btn primary adminOnlyBtn" onclick="saveMapStrategies()">💾 Save All</button></div><div id="mapTabs" class="maptabs"></div><div id="mapStrategyEditor"></div></section>
 <section id="stats" class="page"><div class="section"><div><h2>Team Stats</h2><p class="muted">Match stats automatically calculate hote hain. Team members apna stat note bhi add kar sakte hain.</p></div><button class="btn primary" onclick="statNoteForm()">+ Add Stat Note</button></div><div class="grid stats"><div class="card"><div class="lbl">MATCHES</div><div class="num" id="tm">0</div></div><div class="card"><div class="lbl">WINS</div><div class="num" id="tw">0</div></div><div class="card"><div class="lbl">KILLS</div><div class="num" id="tk">0</div></div><div class="card"><div class="lbl">POINTS</div><div class="num" id="tp">0</div></div></div><div class="section"><h2>Player Performance</h2></div><div id="statNotes" class="grid" style="margin-bottom:14px"></div><div class="card tablewrap"><table class="table"><thead><tr><th>Player</th><th>Role</th><th>Matches</th><th>Kills</th><th>Avg</th></tr></thead><tbody id="pstats"></tbody></table></div></section>
-<section id="tournaments" class="page"><div class="section"><h2>Tournaments</h2>
 <section id="tournaments" class="page"><div class="section"><h2>Tournaments</h2><button class="btn primary adminOnlyBtn" onclick="tournamentForm()">+ Tournament</button></div><div id="tlist" class="grid players"></div></section>
 </main></div><div id="mobile" class="mobile"></div><div id="modal" class="modal"><div class="box"><div class="modalhead"><h2 id="mtitle">Add</h2><button class="close" onclick="closeM()">×</button></div><div id="mbody"></div></div></div><div id="toast" class="toast"></div>
 <script>
