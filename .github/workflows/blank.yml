@@ -1,0 +1,44 @@
+name: Build TMF MAFIA APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find Android project
+        run: |
+          unzip -o *.zip -d extracted
+          PROJECT=$(find extracted -name settings.gradle -type f -printf '%h\n' | head -1)
+          echo "PROJECT=$PROJECT" >> $GITHUB_ENV
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        working-directory: ${{ env.PROJECT }}
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TMF-MAFIA-APK
+          path: ${{ env.PROJECT }}/app/build/outputs/apk/debug/*.apk
+
