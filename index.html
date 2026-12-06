@@ -68,8 +68,53 @@ function changePasswordForm(){modal('Change Password',`<form class="form" onsubm
 async function changePassword(){const err=document.querySelector('#passErr');const oldP=document.querySelector('#oldPass').value;const newP=document.querySelector('#newPass').value;const conf=document.querySelector('#confirmPass').value;if(newP.length<6){err.textContent='New password kam se kam 6 characters ka ho';return}if(newP!==conf){err.textContent='New password aur confirm password match nahi karte';return}const user=window.tmFirebase.auth.currentUser;if(!user){err.textContent='Please login again';return}try{const cred=firebase.auth.EmailAuthProvider.credential(user.email,oldP);await user.reauthenticateWithCredential(cred);await user.updatePassword(newP);closeM();toast('Password changed successfully')}catch(e){if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'){err.textContent='Current password galat hai'}else if(e.code==='auth/weak-password'){err.textContent='Password bahut weak hai'}else{err.textContent=e.message||'Password change failed'}}}
 function playerForm(){modal('Add Player',`<form class="form" onsubmit="event.preventDefault();addP()"><div class="field"><label>NAME</label><input id="pn" required></div><div class="grid form2"><div class="field"><label>IGN</label><input id="pi"></div><div class="field"><label>ROLE</label><select id="pr"><option>Rusher</option><option>Sniper</option><option>Support</option><option>IGL</option><option>Flex</option></select></div></div><div class="grid form2"><div class="field"><label>K/D</label><input id="pkd" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>PLAYER PHOTO</label><input id="pphoto" type="file" accept="image/*"></div></div><div class="field"><label>FIREBASE USER UID (optional)</label><input id="pu" placeholder="Link this profile to the player's login"></div><button class="btn primary">Save Player</button></form>`)}
 
-function addP(){let file=document.querySelector('#pphoto')?.files?.[0];let finish=photo=>{d.players.push({id:crypto.randomUUID(),name:pn.value,ign:pi.value,role:pr.value,userUid:pu.value.trim(),photo:photo||'',kd:+(pkd.value||0)});save();closeM();toast('Player added')};if(!file)return finish('');let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas'),size=256;c.width=size;c.height=size;let ctx=c.getContext('2d');let scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);finish(c.toDataURL('image/jpeg',.78))};img.src=r.result};r.readAsDataURL(file)}
+function addP(){
+  let name=document.querySelector('#pn').value;
+  let ign=document.querySelector('#pi').value;
+  let role=document.querySelector('#pr').value;
+  let uid=document.querySelector('#pu').value.trim();
+  let kd=Number(document.querySelector('#pkd').value||0);
+  let file=document.querySelector('#pphoto')?.files?.[0];
 
+  let finish=photo=>{
+    d.players.push({
+      id:crypto.randomUUID(),
+      name:name,
+      ign:ign,
+      role:role,
+      userUid:uid,
+      photo:photo||'',
+      kd:kd
+    });
+    save();
+    closeM();
+    toast('Player added');
+  };
+
+  if(!file){
+    finish('');
+    return;
+  }
+
+  let r=new FileReader();
+  r.onload=()=>{
+    let img=new Image();
+    img.onload=()=>{
+      let c=document.createElement('canvas');
+      let size=256;
+      c.width=size;
+      c.height=size;
+      let ctx=c.getContext('2d');
+      let scale=Math.max(size/img.width,size/img.height);
+      let w=img.width*scale;
+      let h=img.height*scale;
+      ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+      finish(c.toDataURL('image/jpeg',.78));
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
 function delP(i){if(confirm('Delete player?')){d.players.splice(i,1);save()}}
 
 function matchForm(){let ps=d.players.map(x=>`<label><input class="pc" type="checkbox" value="${x.id}" onchange="buildPlayerStatsInputs()"> ${e(x.name)}</label>`).join('');modal('Add Match / Lobby',`<form class="form" onsubmit="event.preventDefault();addM()"><div class="grid form2"><div class="field"><label>DATE</label><input id="md" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>LOBBY / TOURNAMENT</label><input id="ml" required></div></div><div class="grid form2"><div class="field"><label>MAP</label><select id="mm"><option>Bermuda</option><option>Alpine</option><option>NexTerra</option><option>Kalahari</option><option>Purgatory</option></select></div><div class="field"><label>PLACEMENT</label><input id="mp" type="number" value="1" min="1"></div></div><div class="grid form2"><div class="field"><label>KILLS</label><input id="mk" type="number" value="0" min="0"></div><div class="field"><label>POINTS</label><input id="mpts" type="number" value="0" min="0"></div></div><label><input id="mw" type="checkbox"> BOOYAH / WIN</label><div class="field"><label>PLAYERS</label><div id="playerChecks">${ps||'<span class="muted">Add players first</span>'}</div></div><div class="field"><label>PLAYER KILLS / DEATHS</label><div id="playerStatsInputs" class="grid"></div></div><div class="grid form2"><div class="field"><label>GOOD PLAYS</label><textarea id="mg"></textarea></div><div class="field"><label>MISTAKES</label><textarea id="mx"></textarea></div></div><div class="field"><label>NOTES</label><textarea id="mn"></textarea></div><div class="field"><label>SCREENSHOT</label><input id="ms" type="file" accept="image/*"></div><button class="btn primary">Save Match</button></form>`)}
