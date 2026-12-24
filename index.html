@@ -208,7 +208,6 @@ async function finishLogin(user){
   document.querySelector('#loginScreen').style.display='none';
   await startTeamSync();
   toast('Welcome '+name);
-  await startTeamSync();
 }
 
 window.tmFirebase.auth.onAuthStateChanged(async user=>{
